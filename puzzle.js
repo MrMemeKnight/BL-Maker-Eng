@@ -18,7 +18,7 @@ for(let n of Object.keys(attrs)){
 }
 def('event',0,'When %1',[{type:'field_label_serializable',name:'TITLE',text:'Events'}],'hat',{message1:'%1',args1:[bodyIn('DO','step')]});
 def('assign',1,'%1 %2 %3',[fText('KEY','Item.value'),fDrop('OP',ops),fText('V','100')]);
-def('buff',2,'Give %1 buff %2 for %3 ticks',[fDrop('WHO',[['玩家','player'],['目标','target']]),fText('BUFF','Terraria.ID.BuffID.Ironskin'),valIn('TIME','Number')]);
+def('buff',2,'Give %1 buff %2 for %3 ticks',[fDrop('WHO',[['Player','player'],['Target','target']]),fText('BUFF','Terraria.ID.BuffID.Ironskin'),valIn('TIME','Number')]);
 def('say',2,'Display text %1',[fText('TEXT','Hello, world!')]);
 def('when',3,'If %1',[valIn('COND','Boolean')],'step',{message1:'Then %1',args1:[bodyIn('DO','step')]});
 def('otherwise',3,'If %1',[valIn('COND','Boolean')],'step',{message1:'Then %1',args1:[bodyIn('DO','step')],message2:'Else %1',args2:[bodyIn('ELSE','step')]});
