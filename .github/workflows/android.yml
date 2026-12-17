@@ -39,3 +39,5 @@ jobs:
           path: build/BL-Maker-test.apk
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild after final localization scan
