@@ -1,17 +1,17 @@
 let parser=null;
 const syntaxReady=(async()=>{try{await TreeSitter.init();let lang=await TreeSitter.Language.load('csharp.wasm');parser=new TreeSitter();parser.setLanguage(lang)}catch(err){console.error(err);toast('高级解析暂不可用，已切换基础解析')}})();
-def('call',2,'调用 %1 参数 %2',[fText('FN','Terraria.Main.NewText'),fText('ARGS','"你好"')]);
-def('local',5,'声明 %1 %2 为 %3',[fText('KIND','int'),fText('NAME','total'),fText('EXPR','0')]);
-def('returnValue',3,'返回 %1',[fText('V','')]);
-def('branch',3,'%1',[fDrop('KIND',[['跳出循环','break'],['继续循环','continue']])]);
-def('changeOne',2,'%1 %2',[fText('KEY','i'),fDrop('OP',[['自增','++'],['自减','--']])]);
-def('whileLoop',3,'当 %1 时循环',[valIn('COND','Boolean')],'step',{message1:'%1',args1:[bodyIn('DO','step')]});
-def('forLoop',3,'计数循环 %1',[fText('HEAD','int i = 0; i < 10; i++')],'step',{message1:'%1',args1:[bodyIn('DO','step')]});
-def('eachLoop',3,'遍历 %1',[fText('HEAD','var x in items')],'step',{message1:'%1',args1:[bodyIn('DO','step')]});
-def('ingredientType',6,'模组材料 %1 × %2',[fText('ITEM','ExampleItem'),fNum('COUNT',1,1)],'mat');
-def('exprBody',5,'表达式 %1',[fText('V','true')]);
+def('call',2,'Call %1 with %2',[fText('FN','Terraria.Main.NewText'),fText('ARGS','"你好"')]);
+def('local',5,'Declare %1 %2 as %3',[fText('KIND','int'),fText('NAME','total'),fText('EXPR','0')]);
+def('returnValue',3,'Return %1',[fText('V','')]);
+def('branch',3,'%1',[fDrop('KIND',[['Break loop','break'],['Continue loop','continue']])]);
+def('changeOne',2,'%1 %2',[fText('KEY','i'),fDrop('OP',[['Increment','++'],['Decrement','--']])]);
+def('whileLoop',3,'While %1',[valIn('COND','Boolean')],'step',{message1:'%1',args1:[bodyIn('DO','step')]});
+def('forLoop',3,'For loop %1',[fText('HEAD','int i = 0; i < 10; i++')],'step',{message1:'%1',args1:[bodyIn('DO','step')]});
+def('eachLoop',3,'For each %1',[fText('HEAD','var x in items')],'step',{message1:'%1',args1:[bodyIn('DO','step')]});
+def('ingredientType',6,'Mod item %1 × %2',[fText('ITEM','ExampleItem'),fNum('COUNT',1,1)],'mat');
+def('exprBody',5,'Expression %1',[fText('V','true')]);
 const nodeAt=(n,k)=>n.childForFieldName(k);
-function fromCs(src){let old=BL.parse(src);if(!parser)return old;let t=parser.parse(src);try{let rows=[],used=new Set();for(let method of t.rootNode.descendantsOfType('method_declaration')){let body=nodeAt(method,'body'),name=nodeAt(method,'name')?.text;if(!body||!name)continue;let expr=body.type==='arrow_expression_clause';if(!expr&&body.type!=='block')continue;let start=body.startIndex+(expr?2:1),stop=body.endIndex-(expr?0:1);if(start>=src.length||stop<start||rows.some(m=>m.stop>start))continue;let prior=old.find(m=>!m.sig&&m.start===start&&m.name===name);let m={...prior,name,label:prior?.label||name,args:nodeAt(method,'parameters')?.text||'',start,stop,expr};try{m.graph=expr?[node('exprBody',{V:src.slice(start,stop).trim()})]:body.hasError()?[node('raw',{CODE:src.slice(start,stop)})]:readBody(body)}catch(err){console.warn('保留代码',name,err.message);m.graph=[node('raw',{CODE:src.slice(start,stop)})]}rows.push(m);used.add(name)}
+function fromCs(src){let old=BL.parse(src);if(!parser)return old;let t=parser.parse(src);try{let rows=[],used=new Set();for(let method of t.rootNode.descendantsOfType('method_declaration')){let body=nodeAt(method,'body'),name=nodeAt(method,'name')?.text;if(!body||!name)continue;let expr=body.type==='arrow_expression_clause';if(!expr&&body.type!=='block')continue;let start=body.startIndex+(expr?2:1),stop=body.endIndex-(expr?0:1);if(start>=src.length||stop<start||rows.some(m=>m.stop>start))continue;let prior=old.find(m=>!m.sig&&m.start===start&&m.name===name);let m={...prior,name,label:prior?.label||name,args:nodeAt(method,'parameters')?.text||'',start,stop,expr};try{m.graph=expr?[node('exprBody',{V:src.slice(start,stop).trim()})]:body.hasError()?[node('raw',{CODE:src.slice(start,stop)})]:readBody(body)}catch(err){console.warn('Preserving code',name,err.message);m.graph=[node('raw',{CODE:src.slice(start,stop)})]}rows.push(m);used.add(name)}
  if(!rows.length)return old;return [...rows,...old.filter(m=>m.sig&&!rows.some(v=>v.name===m.name&&v.base===m.base&&v.start<m.start&&v.stop>m.start))]
  }finally{t.delete()}}
 function csCondition(n){let s=n.text;if(n.type==='parenthesized_expression'&&n.namedChildCount===1)return csCondition(n.namedChild(0));if(n.type==='prefix_unary_expression'&&s.startsWith('!'))return node('not',{}, {ARG:arg(csCondition(n.namedChild(0)))});
