@@ -1,6 +1,6 @@
 let parser=null;
-const syntaxReady=(async()=>{try{await TreeSitter.init();let lang=await TreeSitter.Language.load('csharp.wasm');parser=new TreeSitter();parser.setLanguage(lang)}catch(err){console.error(err);toast('高级解析暂不可用，已切换基础解析')}})();
-def('call',2,'Call %1 with %2',[fText('FN','Terraria.Main.NewText'),fText('ARGS','"你好"')]);
+const syntaxReady=(async()=>{try{await TreeSitter.init();let lang=await TreeSitter.Language.load('csharp.wasm');parser=new TreeSitter();parser.setLanguage(lang)}catch(err){console.error(err);toast('Advanced parsing is unavailable; using basic parsing.')}})();
+def('call',2,'Call %1 with %2',[fText('FN','Terraria.Main.NewText'),fText('ARGS','"Hello"')]);
 def('local',5,'Declare %1 %2 as %3',[fText('KIND','int'),fText('NAME','total'),fText('EXPR','0')]);
 def('returnValue',3,'Return %1',[fText('V','')]);
 def('branch',3,'%1',[fDrop('KIND',[['Break loop','break'],['Continue loop','continue']])]);
